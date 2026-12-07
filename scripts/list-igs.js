@@ -64,7 +64,7 @@ function babelfhirVersion() {
 /** Same shared resolver and config CI uses, so a local `npm run list` agrees with a real run. */
 function latestPublishedVersion() {
   const floor = typeof config.minParityValidation === 'number' ? ['--min-validation', String(config.minParityValidation)] : [];
-  const args = ['--yes', config.igTools, 'resolve-babelfhir', '--package', GENERATOR, '--min-supported', config.minSupportedGenerator, ...floor];
+  const args = ['--yes', '-p', config.igTools, 'resolve-babelfhir', '--package', GENERATOR, '--min-supported', config.minSupportedGenerator, ...floor];
   return execFileSync('npx', args, { cwd: root, encoding: 'utf8', shell: process.platform === 'win32' }).trim();
 }
 
