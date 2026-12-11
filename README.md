@@ -1,6 +1,6 @@
 # fhir-igs
 
-Publishes the org's shared FHIR Implementation Guide packages — `@max-health-inc/fhir-*` — to GitHub Packages, generated with the babelfhir-ts generator, `@babelfhir-ts/codegen` on GitHub Packages (`generatorPackage` in `config.json`).
+Publishes the org's shared FHIR Implementation Guide packages — `@max-health-inc/fhir-*` — to GitHub Packages, generated with the babelfhir-ts generator, `@babelfhir-ts/codegen` on npm.maxhealth.tech (`generatorPackage` in `config.json`).
 
 **Always publishes with the latest `babelfhir-ts` that passed parity.** There is no pin. Each run resolves the version **once**, in the workflow's `setup` job, and hands that exact version to both the matrix builder and the generator — so a run can never key a package to one generator and build it with another.
 
@@ -47,11 +47,13 @@ Publishing is input-driven via a per-package build key `"<spec>|babelfhir@<resol
 npm i @max-health-inc/fhir-us-core
 ```
 
-The packages are **public**, so any GitHub token with `read:packages` resolves them — in GitHub Actions, the built-in `GITHUB_TOKEN` (with `permissions: packages: read`) is enough; no PAT needed. Add an `.npmrc`:
+The packages are **public**, so any GitHub token with `read:packages` resolves them — in GitHub Actions, the built-in `GITHUB_TOKEN` (with `permissions: packages: read`) is enough; no PAT needed. They depend on `@babelfhir-ts/*`, which installs from npm.maxhealth.tech with a registry token in `MAXHEALTH_NPM_TOKEN` (in CI, the `MAXHEALTH_NPM_TOKEN` org secret). Add an `.npmrc`:
 
 ```
 @max-health-inc:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+@babelfhir-ts:registry=https://npm.maxhealth.tech/
+//npm.maxhealth.tech/:_authToken=${MAXHEALTH_NPM_TOKEN}
 ```
 
 ## Adding an IG

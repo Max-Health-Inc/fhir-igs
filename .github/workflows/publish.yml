@@ -15,6 +15,8 @@ name: Publish IG Packages
 # Auth: the packages are linked to another repo (BabelFHIR-TS created them), so
 # the built-in GITHUB_TOKEN can't write them. Use GH_PACKAGES_TOKEN — a classic
 # PAT with write:packages — for the view / publish / dist-tag / REST steps.
+# @babelfhir-ts/* (the generator and the clients the generated packages depend
+# on) installs from npm.maxhealth.tech with the MAXHEALTH_NPM_TOKEN secret.
 
 on:
   push:
@@ -47,6 +49,8 @@ env:
 jobs:
   setup:
     runs-on: ubuntu-latest
+    env:
+      MAXHEALTH_NPM_TOKEN: ${{ secrets.MAXHEALTH_NPM_TOKEN }}
     outputs:
       matrix: ${{ steps.set-matrix.outputs.matrix }}
       babelfhir: ${{ steps.resolve.outputs.version }}
@@ -102,6 +106,8 @@ jobs:
   publish:
     needs: setup
     runs-on: ubuntu-latest
+    env:
+      MAXHEALTH_NPM_TOKEN: ${{ secrets.MAXHEALTH_NPM_TOKEN }}
     strategy:
       fail-fast: false
       max-parallel: 4
@@ -179,7 +185,7 @@ jobs:
           echo "Generated: $TGZ"
           rm -rf dist-ig && mkdir dist-ig
           tar xzf "$TGZ" -C dist-ig --strip-components=1
-          # The generated package depends on @babelfhir-ts clients, which live on GitHub Packages only.
+          # The generated package depends on @babelfhir-ts clients; this .npmrc maps their scope for the typecheck.
           cp .npmrc dist-ig/.npmrc
 
       # Nothing here compiled what it published. Parity gates the generator on IG
